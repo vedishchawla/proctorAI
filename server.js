@@ -7,16 +7,32 @@ const http = require("http");
 const { Server } = require("socket.io");
 
 const nextPort = 3000;
-const socketPort = 3002;
+const socketPort = Number(process.env.PORT) || 3002;
+const extraOrigins = (process.env.CORS_ORIGIN || "")
+    .split(",")
+    .map((origin) => origin.trim().replace(/\/$/, ""))
+    .filter(Boolean);
+const allowedOrigins = [
+    `http://localhost:${nextPort}`,
+    "http://localhost:3001",
+    "http://localhost:3002",
+    ...extraOrigins,
+];
 
 // ── Active sessions in memory ────────────────────────
 const liveStudents = new Map();
 
 // ── Socket.IO Server ─────────────────────────────────
-const httpServer = http.createServer();
+const httpServer = http.createServer((req, res) => {
+    if (req.url === "/" || req.url === "/health") {
+        res.writeHead(200, { "Content-Type": "application/json" });
+        res.end(JSON.stringify({ status: "ok", service: "proctorai-socket", liveStudents: liveStudents.size }));
+        return;
+    }
+});
 const io = new Server(httpServer, {
     cors: {
-        origin: [`http://localhost:${nextPort}`, `http://localhost:3001`, "http://localhost:3002"],
+        origin: extraOrigins.includes("*") ? "*" : allowedOrigins,
         methods: ["GET", "POST"],
     },
     transports: ["websocket", "polling"],
@@ -152,7 +168,7 @@ setInterval(() => {
 }, 5000);
 
 // ── Start ────────────────────────────────────────────
-httpServer.listen(socketPort, () => {
-    console.log(`\n🚀 Socket.IO server running on http://localhost:${socketPort}`);
-    console.log(`   Waiting for connections from Next.js app on port ${nextPort}...\n`);
+httpServer.listen(socketPort, "0.0.0.0", () => {
+    console.log(`\n🚀 Socket.IO server running on port ${socketPort}`);
+    console.log(`   Allowed origins: ${extraOrigins.includes("*") ? "*" : allowedOrigins.join(", ")}\n`);
 });
