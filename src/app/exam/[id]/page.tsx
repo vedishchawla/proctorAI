@@ -230,7 +230,13 @@ export default function ExamPage() {
                     latestSnapshotRef.current = snap;
                 },
                 onViolation: (v: unknown) => {
-                    const violation = v as { type: string; severity: string; description: string };
+                    const violation = v as {
+                        type: string;
+                        severity: string;
+                        description: string;
+                        channels?: string[];
+                        scores?: Record<string, number>;
+                    };
                     setViolations((prev) => [
                         ...prev,
                         { type: violation.type, time: new Date().toLocaleTimeString(), severity: violation.severity },
@@ -250,8 +256,8 @@ export default function ExamPage() {
                                 type: violation.type,
                                 severity: violation.severity,
                                 description: violation.description,
-                                channels: [],
-                                scores: {},
+                                channels: violation.channels || [],
+                                scores: violation.scores || {},
                                 adminAction: "pending",
                             }),
                         }).catch(() => {});
@@ -261,7 +267,7 @@ export default function ExamPage() {
                             type: violation.type,
                             severity: violation.severity,
                             description: violation.description,
-                            channels: [],
+                            channels: violation.channels || [],
                         });
                     }
                 },

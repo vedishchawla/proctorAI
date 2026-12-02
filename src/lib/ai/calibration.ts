@@ -9,6 +9,7 @@ import { detectFace } from "./faceDetection";
 import { estimateGaze } from "./gazeEstimation";
 import { estimateHeadPose } from "./headPoseEstimation";
 import { analyzeAudio } from "./audioAnalysis";
+import { detectExternalDevices } from "./objectDetection";
 
 const SAMPLE_INTERVAL = 500; // ms between samples
 const MIN_FACE_SAMPLES = 20; // Need at least 20 good face detections to calibrate
@@ -33,6 +34,7 @@ export async function runCalibration(
 
     let elapsed = 0;
     let consecutiveMisses = 0;
+    let calibTick = 0;
 
     return new Promise((resolve) => {
         const sampleInterval = setInterval(async () => {
@@ -90,6 +92,12 @@ export async function runCalibration(
                 const audioReading = analyzeAudio();
                 if (audioReading.rawData) {
                     samples.audioLevels.push(audioReading.rawData.volume as number);
+                }
+
+                // Check for external devices (phone/tablet/laptop) every ~1.5s during calibration
+                calibTick++;
+                if (calibTick % 3 === 0) {
+                    detectExternalDevices(videoElement);
                 }
             } catch (error) {
                 console.error("[Calibration] Sample error:", error);

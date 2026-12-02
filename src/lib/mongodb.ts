@@ -1,3 +1,4 @@
+import dns from "node:dns";
 import mongoose from "mongoose";
 
 const MONGODB_URI = process.env.MONGODB_URI!;
@@ -29,9 +30,19 @@ async function connectDB(): Promise<typeof mongoose> {
     }
 
     if (!cached.promise) {
+        if (MONGODB_URI.startsWith("mongodb+srv://")) {
+            try {
+                dns.setServers(["8.8.8.8", "1.1.1.1"]);
+            } catch {
+                // Ignore if DNS servers cannot be overridden
+            }
+        }
+
         const opts = {
             bufferCommands: false,
             maxPoolSize: 10,
+            family: 4,
+            serverSelectionTimeoutMS: 10000,
         };
 
         cached.promise = mongoose.connect(MONGODB_URI, opts).then((mongooseInstance) => {

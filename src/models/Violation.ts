@@ -24,6 +24,8 @@ const ViolationSchema = new Schema<ViolationDocument>(
                 "idle_timeout",
                 "right_click",
                 "window_resize",
+                "external_device",
+                "second_screen",
             ],
             required: true,
         },

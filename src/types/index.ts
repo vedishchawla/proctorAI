@@ -92,7 +92,9 @@ export type ViolationType =
     | "clipboard_use"
     | "idle_timeout"
     | "right_click"
-    | "window_resize";
+    | "window_resize"
+    | "external_device"
+    | "second_screen";
 
 export type AdminAction = "pending" | "dismissed" | "confirmed" | "warned" | "exam_ended";
 

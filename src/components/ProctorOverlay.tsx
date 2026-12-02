@@ -103,6 +103,32 @@ function FaceCanvas({ videoRef, snapshot }: { videoRef: React.RefObject<HTMLVide
             ctx.textAlign = "start";
         }
 
+        // Draw detected external devices (phones, tablets, laptops, etc.)
+        const detectedObjects = snapshot?.face.rawData?.detectedObjects as Array<{
+            label: string;
+            score: number;
+            box: { x: number; y: number; width: number; height: number };
+        }> | undefined;
+
+        if (detectedObjects && detectedObjects.length > 0) {
+            detectedObjects.forEach((obj) => {
+                const { x, y, width, height } = obj.box;
+                ctx.strokeStyle = "#ff3366";
+                ctx.lineWidth = 2;
+                ctx.setLineDash([4, 3]);
+                ctx.strokeRect(x, y, width, height);
+                ctx.setLineDash([]);
+
+                ctx.fillStyle = "#ff3366";
+                ctx.font = "bold 10px 'JetBrains Mono', monospace";
+                ctx.fillText(
+                    `${obj.label.toUpperCase()} ${(obj.score * 100).toFixed(0)}%`,
+                    x + 4,
+                    Math.max(12, y - 6)
+                );
+            });
+        }
+
         // Draw gaze direction indicator
         if (snapshot?.gaze.rawData?.leftCenter && snapshot?.gaze.rawData?.rightCenter) {
             const leftCenter = snapshot.gaze.rawData.leftCenter as { x: number; y: number };

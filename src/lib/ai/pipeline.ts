@@ -5,10 +5,21 @@
 
 import type { CalibrationData, SignalSnapshot, SignalChannelName, SignalReading } from "@/types";
 import { loadFaceModels, detectFace } from "./faceDetection";
+import {
+    loadObjectDetector,
+    detectExternalDevices,
+    getLatestObjectDetections,
+    stopObjectDetector,
+} from "./objectDetection";
 import { estimateGaze } from "./gazeEstimation";
 import { estimateHeadPose } from "./headPoseEstimation";
 import { initAudioAnalysis, analyzeAudio, stopAudioAnalysis } from "./audioAnalysis";
-import { initInteractionMonitor, pollInteraction, stopInteractionMonitor } from "./interactionMonitor";
+import {
+    initInteractionMonitor,
+    pollInteraction,
+    setInteractionViolationDetection,
+    stopInteractionMonitor,
+} from "./interactionMonitor";
 import { fuseSignals, resetFusion } from "./signalFusion";
 import { runCalibration } from "./calibration";
 import { eventBus, EVENTS } from "./eventBus";
@@ -31,6 +42,7 @@ let analysisInterval: ReturnType<typeof setInterval> | null = null;
 let metricsInterval: ReturnType<typeof setInterval> | null = null;
 let calibrationData: CalibrationData | null = null;
 let isRunning = false;
+let analysisTick = 0;
 let unsubscribeFusion: (() => void) | null = null;
 
 export async function initPipeline(config: PipelineConfig): Promise<boolean> {
@@ -63,6 +75,13 @@ export async function initPipeline(config: PipelineConfig): Promise<boolean> {
         componentsReady++;
     } catch (error) {
         console.warn("⚠️ Interaction monitor failed to init:", error);
+    }
+
+    try {
+        // 4. Load MediaPipe external device / object detector
+        await loadObjectDetector();
+    } catch (error) {
+        console.warn("⚠️ Object detector failed to load:", error);
     }
 
     // 4. Register fusion engine as a consumer on the runtime pipeline
@@ -107,6 +126,7 @@ export async function initPipeline(config: PipelineConfig): Promise<boolean> {
 }
 
 export async function startCalibration(videoElement: HTMLVideoElement): Promise<CalibrationData | null> {
+    setInteractionViolationDetection(true);
     eventBus.emit(EVENTS.CALIBRATION_START, {});
     calibrationData = await runCalibration(videoElement);
     return calibrationData;
@@ -115,6 +135,7 @@ export async function startCalibration(videoElement: HTMLVideoElement): Promise<
 export function startAnalysis(videoElement: HTMLVideoElement): void {
     if (isRunning) return;
     isRunning = true;
+    setInteractionViolationDetection(true);
 
     analysisInterval = setInterval(async () => {
         if (!isRunning) return;
@@ -124,6 +145,16 @@ export function startAnalysis(videoElement: HTMLVideoElement): void {
             const [faceReading] = await Promise.all([
                 detectFace(videoElement),
             ]);
+
+            // Run external device object detection every 3rd tick (~1.5s)
+            analysisTick++;
+            if (analysisTick % 3 === 0) {
+                detectExternalDevices(videoElement);
+            }
+            const detectedObjects = getLatestObjectDetections();
+            if (faceReading.rawData && detectedObjects.length > 0) {
+                faceReading.rawData.detectedObjects = detectedObjects;
+            }
 
             // Gaze and head pose depend on face landmarks
             const landmarks = faceReading.rawData?.landmarks as Array<{ x: number; y: number }> | undefined;
@@ -200,6 +231,8 @@ export function stopPipeline(): void {
 
     stopAudioAnalysis();
     stopInteractionMonitor();
+    stopObjectDetector();
+    analysisTick = 0;
     resetFusion();
     runtimePipeline.reset();
     eventBus.clear();

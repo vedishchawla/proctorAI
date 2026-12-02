@@ -112,6 +112,15 @@ function checkForViolations(snapshot: SignalSnapshot): void {
     for (const ch of channels) {
         scores[ch.name] = ch.reading.score;
         if (ch.reading.score >= thresholds[ch.name] && ch.reading.confidence > 0.3) {
+            // Tab/window switches are emitted immediately by interactionMonitor
+            if (
+                ch.name === "interaction" &&
+                ch.reading.rawData?.isHidden &&
+                (ch.reading.rawData?.clipboardUseCount as number) === 0 &&
+                (ch.reading.rawData?.idleTime as number) <= 30000
+            ) {
+                continue;
+            }
             flaggedChannels.push(ch.name);
         }
     }
@@ -163,7 +172,6 @@ function determineViolationType(
     // Priority-based determination
     if (face.score >= 0.9 && face.rawData?.faceCount === 0) return "no_face";
     if (face.score >= 0.7 && (face.rawData?.faceCount as number) > 1) return "multiple_faces";
-    if (flagged.includes("interaction") && interaction.rawData?.isHidden) return "tab_switch";
     if (flagged.includes("interaction") && (interaction.rawData?.clipboardUseCount as number) > 0) return "clipboard_use";
     if (flagged.includes("audio") && snapshot.audio.score > 0.5) return "audio_speech";
     if (flagged.includes("gaze")) return "gaze_away";
@@ -200,6 +208,8 @@ function generateDescription(
         idle_timeout: "No user activity detected for extended period",
         right_click: "Repeated right-click attempts detected",
         window_resize: "Window resize activity detected",
+        external_device: "External device (phone/tablet/laptop) detected",
+        second_screen: "External monitor or extended display detected",
     };
 
     return `${descriptions[type]}. Flagged by ${channels.length} channels (${channelStr}). Peak score: ${topScore}.`;
