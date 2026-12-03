@@ -34,7 +34,7 @@ export async function PATCH(
         const body = await request.json();
 
         const exam = await Exam.findByIdAndUpdate(id, body, {
-            new: true,
+            returnDocument: "after",
             runValidators: true,
         }).lean();
 
@@ -61,7 +61,7 @@ export async function DELETE(
         const exam = await Exam.findByIdAndUpdate(
             id,
             { isActive: false },
-            { new: true }
+            { returnDocument: "after" }
         ).lean();
 
         if (!exam) {

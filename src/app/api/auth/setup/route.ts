@@ -26,11 +26,11 @@ export async function POST(request: Request) {
 
         const { firebaseUID, name, email, avatar, role } = parsed.data;
 
-        // Find existing user or create new one
-        let user = await User.findOne({ firebaseUID });
+        // Find existing user by firebaseUID or email (prevents E11000 duplicate email crash)
+        let user = await User.findOne({ $or: [{ firebaseUID }, { email }] });
 
         if (user) {
-            // Update existing user
+            user.firebaseUID = firebaseUID;
             if (role) user.role = role;
             if (name) user.name = name;
             if (avatar) user.avatar = avatar;

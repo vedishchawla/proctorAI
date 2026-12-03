@@ -26,7 +26,7 @@ export async function PATCH(
                 adminAction,
                 adminNote: adminNote || "",
             },
-            { new: true, runValidators: true }
+            { returnDocument: "after", runValidators: true }
         ).lean();
 
         if (!violation) {

@@ -44,7 +44,7 @@ export async function PATCH(
         const session = await Session.findByIdAndUpdate(
             id,
             { $set: updateFields },
-            { new: true, runValidators: true }
+            { returnDocument: "after", runValidators: true }
         ).lean();
 
         if (!session) {
