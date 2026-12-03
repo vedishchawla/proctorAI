@@ -83,7 +83,8 @@ const SessionSchema = new Schema<SessionDocument>(
     }
 );
 
-// Compound index for quickly finding a user's session for a specific exam
-SessionSchema.index({ examId: 1, userId: 1 });
+// Compound indexes for quickly finding active sessions and sorting dashboard history
+SessionSchema.index({ examId: 1, userId: 1, status: 1 });
+SessionSchema.index({ startTime: -1 });
 
 export default mongoose.models.Session || mongoose.model<SessionDocument>("Session", SessionSchema);

@@ -602,7 +602,7 @@ function CTASection() {
                         <a href="/login" className="gradient-btn px-8 py-3.5 rounded-lg">
                             Get Started →
                         </a>
-                        <a href="https://github.com" className="px-8 py-3.5 rounded-lg text-sm font-mono text-gray-500 border border-subtle hover:border-glow hover:text-hacker-green transition-all duration-300" target="_blank" rel="noopener">
+                        <a href="https://github.com/vedishchawla/proctorAI" className="px-8 py-3.5 rounded-lg text-sm font-mono text-gray-500 border border-subtle hover:border-glow hover:text-hacker-green transition-all duration-300" target="_blank" rel="noopener noreferrer">
                             view on github ↗
                         </a>
                     </div>

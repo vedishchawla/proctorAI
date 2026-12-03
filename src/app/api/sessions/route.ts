@@ -1,6 +1,14 @@
 import { NextResponse } from "next/server";
+import { z } from "zod";
 import connectDB from "@/lib/mongodb";
 import Session from "@/models/Session";
+
+const CreateSessionSchema = z.object({
+    examId: z.string().min(1, "examId is required"),
+    userId: z.string().min(1, "userId is required"),
+    userName: z.string().max(120).optional(),
+    userEmail: z.string().max(200).optional(),
+});
 
 // GET /api/sessions — List sessions (active or all)
 export async function GET(request: Request) {
@@ -31,15 +39,17 @@ export async function GET(request: Request) {
 export async function POST(request: Request) {
     try {
         await connectDB();
-        const body = await request.json();
-        const { examId, userId, userName, userEmail } = body;
+        const rawBody = await request.json().catch(() => null);
+        const parsed = CreateSessionSchema.safeParse(rawBody);
 
-        if (!examId || !userId) {
+        if (!parsed.success) {
             return NextResponse.json(
-                { error: "examId and userId are required" },
+                { error: "Invalid session payload", details: parsed.error.flatten().fieldErrors },
                 { status: 400 }
             );
         }
+
+        const { examId, userId, userName, userEmail } = parsed.data;
 
         // Check for existing active session
         const existing = await Session.findOne({

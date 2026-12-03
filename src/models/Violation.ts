@@ -70,8 +70,9 @@ const ViolationSchema = new Schema<ViolationDocument>(
     }
 );
 
-// Compound index for querying violations by session + time
+// Compound indexes for querying violations by session, severity, and review queue
 ViolationSchema.index({ sessionId: 1, timestamp: -1 });
 ViolationSchema.index({ severity: 1 });
+ViolationSchema.index({ adminAction: 1, timestamp: -1 });
 
 export default mongoose.models.Violation || mongoose.model<ViolationDocument>("Violation", ViolationSchema);

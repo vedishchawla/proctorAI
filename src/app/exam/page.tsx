@@ -24,6 +24,12 @@ export default function ExamListPage() {
     const [error, setError] = useState("");
 
     useEffect(() => {
+        if (!authLoading && !user) {
+            router.push("/login");
+        }
+    }, [user, authLoading, router]);
+
+    useEffect(() => {
         async function fetchExams() {
             setLoading(true);
             try {
@@ -44,7 +50,7 @@ export default function ExamListPage() {
         fetchExams();
     }, []);
 
-    if (authLoading) {
+    if (authLoading || !user) {
         return (
             <div className="min-h-screen bg-surface-0 flex items-center justify-center font-mono text-xs text-gray-600">
                 <motion.span animate={{ opacity: [0.3, 1, 0.3] }} transition={{ duration: 1.5, repeat: Infinity }}>
@@ -74,7 +80,10 @@ export default function ExamListPage() {
                         {user?.name?.charAt(0) || "S"}
                     </div>
                     <button
-                        onClick={() => signOut()}
+                        onClick={async () => {
+                            await signOut();
+                            router.push("/login");
+                        }}
                         className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[10px] font-mono text-gray-400 border border-white/5 hover:border-[#ff3366]/30 hover:text-[#ff3366] transition-all duration-300"
                         title="Sign out"
                     >

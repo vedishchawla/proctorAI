@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import { AuthProvider } from "@/lib/auth";
+import { ErrorBoundary } from "@/components/ErrorBoundary";
 
 export const metadata: Metadata = {
     title: "ProctorAI — Intelligent Exam Surveillance",
@@ -30,7 +31,9 @@ export default function RootLayout({
                 />
             </head>
             <body className="noise-overlay">
-                <AuthProvider>{children}</AuthProvider>
+                <ErrorBoundary>
+                    <AuthProvider>{children}</AuthProvider>
+                </ErrorBoundary>
             </body>
         </html>
     );

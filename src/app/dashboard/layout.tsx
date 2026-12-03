@@ -87,7 +87,10 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                         </div>
                     </div>
                     <button
-                        onClick={() => { signOut(); router.push("/"); }}
+                        onClick={async () => {
+                            await signOut();
+                            router.push("/");
+                        }}
                         className="flex items-center gap-2.5 w-full px-3 py-2 rounded-lg text-xs font-mono text-gray-600 hover:text-[#ff3366] hover:bg-[#ff3366]/[0.03] transition-all"
                     >
                         <LogOut className="w-3.5 h-3.5" />

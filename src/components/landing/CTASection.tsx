@@ -27,7 +27,7 @@ export default function CTASection() {
                     <a href="/login" className="gradient-btn px-8 py-4 rounded-xl text-base flex items-center gap-2 relative z-10">
                         <span className="relative z-10 flex items-center gap-2">Launch ProctorAI<ArrowRight className="w-4 h-4" /></span>
                     </a>
-                    <a href="https://github.com" target="_blank" rel="noopener noreferrer"
+                    <a href="https://github.com/vedishchawla/proctorAI" target="_blank" rel="noopener noreferrer"
                         className="px-8 py-4 rounded-xl text-base border border-subtle text-gray-300 hover:border-glow hover:text-white transition-all duration-300 flex items-center gap-2">
                         <Github className="w-4 h-4" />View on GitHub
                     </a>
